@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configurações — Games Statics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+
+  <body>
+    <div class="bg-waves-layer" aria-hidden="true"></div>
+    <div class="bg-ambient-layer" aria-hidden="true"></div>
+
+    <div class="wrapper">
+      <header class="topbar">
+        <nav class="page-nav" aria-label="Navegação entre páginas">
+          <a href="../index.html">Catálogo</a>
+          <a href="estatisticas.html">Estatísticas</a>
+          <a href="classificacoes.html">Classificações</a>
+          <a href="configuracoes.html" class="active">Configurações</a>
+        </nav>
+      </header>
+
+      <main class="catalog-stage">
+        <div class="hero-heading">
+          <h1 class="monumental-title">CONFIGURAÇÕES</h1>
+          <p class="monumental-subtitle">
+            INTEGRAÇÕES // SINCRONIZAÇÃO DE APIs
+          </p>
+        </div>
+
+        <section class="settings-grid">
+          <article class="settings-card settings-card--xbox">
+            <div class="settings-card-header">
+              <div
+                class="settings-icon-box settings-icon-box--xbox"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="26"
+                  height="26"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.598 3.578-9.95 6.078-12.91-2.82-2.812-4.213-3.246-4.804-3.246-.129 0-.218.023-.281.045zm8.348-1.425c-1.86 0-3.61.42-5.174 1.168 1.246-.082 2.932.517 5.174 2.411 2.241-1.894 3.928-2.493 5.173-2.411-1.563-.748-3.312-1.168-5.173-1.168z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2>Xbox Live</h2>
+                <small>OpenXBL API • Conquistas e Gamerscore</small>
+              </div>
+            </div>
+
+            <p class="settings-desc">
+              Atualiza automaticamente o progresso de conquistas e o Gamerscore
+              dos jogos já cadastrados no seu catálogo a partir do seu perfil
+              Xbox.
+            </p>
+
+            <button type="button" class="btn-xbox-sync" id="btnSyncXbox">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.598 3.578-9.95 6.078-12.91-2.82-2.812-4.213-3.246-4.804-3.246-.129 0-.218.023-.281.045zm8.348-1.425c-1.86 0-3.61.42-5.174 1.168 1.246-.082 2.932.517 5.174 2.411 2.241-1.894 3.928-2.493 5.173-2.411-1.563-.748-3.312-1.168-5.173-1.168z"
+                />
+              </svg>
+              <span id="btnSyncXboxText">Sincronizar com Xbox</span>
+            </button>
+
+            <div class="sync-status" id="xboxSyncStatus" hidden></div>
+          </article>
+
+          <article class="settings-card settings-card--placeholder">
+            <div class="settings-card-header">
+              <div class="settings-icon-box" aria-hidden="true">+</div>
+              <div>
+                <h2>Outras APIs</h2>
+                <small>Em breve • Steam, PSN, RAWG</small>
+              </div>
+            </div>
+
+            <p class="settings-desc">
+              Área reservada para adicionar novas integrações de plataformas e
+              metadados (como busca automática de capas e gêneros).
+            </p>
+
+            <button type="button" class="btn-sync-disabled" disabled>
+              Indisponível
+            </button>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const btnSyncXbox = document.getElementById("btnSyncXbox");
+      const btnSyncXboxText = document.getElementById("btnSyncXboxText");
+      const xboxSyncStatus = document.getElementById("xboxSyncStatus");
+
+      btnSyncXbox.addEventListener("click", async () => {
+        btnSyncXbox.disabled = true;
+        btnSyncXbox.classList.add("is-loading");
+        btnSyncXboxText.textContent = "Sincronizando...";
+
+        xboxSyncStatus.hidden = false;
+        xboxSyncStatus.className = "sync-status";
+        xboxSyncStatus.textContent =
+          "Consultando conquistas e Gamerscore na Xbox Live...";
+
+        try {
+          const res = await fetch('../api/sync_xbox.php');
+          const data = await res.json();
+
+          if (!data.sucesso) {
+            xboxSyncStatus.className = "sync-status is-error";
+            xboxSyncStatus.textContent =
+              "Erro: " + (data.erro || "Não foi possível sincronizar.");
+            return;
+          }
+
+          xboxSyncStatus.className = "sync-status is-success";
+          xboxSyncStatus.textContent = `Sincronização concluída! ${data.atualizados} jogo(s) atualizado(s) de ${data.total_xbox} encontrados no Xbox.`;
+        } catch (err) {
+          xboxSyncStatus.className = "sync-status is-error";
+          xboxSyncStatus.textContent = "Falha ao conectar com sync_xbox.php.";
+        } finally {
+          btnSyncXbox.disabled = false;
+          btnSyncXbox.classList.remove("is-loading");
+          btnSyncXboxText.textContent = "Sincronizar com Xbox";
+        }
+      });
+    </script>
+  </body>
+</html>

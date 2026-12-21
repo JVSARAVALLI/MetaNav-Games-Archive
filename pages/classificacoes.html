@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classificações — Games Statics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+
+  <body>
+    <div class="bg-waves-layer" aria-hidden="true"></div>
+    <div class="bg-ambient-layer" aria-hidden="true"></div>
+
+    <div class="wrapper">
+      <header class="topbar">
+        <nav class="page-nav" aria-label="Navegação entre páginas">
+          <a href="../index.html">Catálogo</a>
+          <a href="estatisticas.html">Estatísticas</a>
+          <a href="classificacoes.html" class="active">Classificações</a>
+          <a href="configuracoes.html">Configurações</a>
+        </nav>
+      </header>
+
+      <main class="catalog-stage">
+        <div class="hero-heading">
+          <h1 class="monumental-title">CLASSIFICAÇÕES</h1>
+          <p class="monumental-subtitle">GUIA VISUAL // REGRAS &amp; STATUS</p>
+        </div>
+
+        <section class="legend-grid">
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-zerado">Zerado 100%</span>
+            </div>
+            <h2>Conquista Rara / 100%</h2>
+            <p>
+              Aplicado automaticamente aos jogos com status
+              <strong>Zerado</strong> ou <strong>Competitivo</strong> que
+              atingiram <strong>100% das conquistas</strong>. Recebem o efeito
+              prismático (<em>rainbow</em>) e entram no carrossel
+              <strong>Hall of Fame // 100%</strong>.
+            </p>
+            <span class="legend-rule"
+              >Regra: desbloqueadas = total (&gt; 0)</span
+            >
+          </article>
+
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-zerado-normal">Zerado</span>
+            </div>
+            <h2>Campanha Concluída</h2>
+            <p>
+              Jogos cuja história principal foi finalizada, mas que ainda não
+              tiveram todas as conquistas desbloqueadas. Mantêm o visual limpo e
+              neutro, sem o brilho arco-íris.
+            </p>
+            <span class="legend-rule">Regra: status = Zerado &lt; 100%</span>
+          </article>
+
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-jogando">Jogando</span>
+            </div>
+            <h2>Em Progresso</h2>
+            <p>
+              Títulos que estão sendo jogados ativamente no momento. Destacados
+              em branco luminoso para fácil identificação no catálogo.
+            </p>
+            <span class="legend-rule">Uso: rotação atual</span>
+          </article>
+
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-competitivo">Competitivo</span>
+            </div>
+            <h2>Multiplayer Sem Fim</h2>
+            <p>
+              Jogos focados em partidas online/ranqueadas que não têm um “final”
+              tradicional (ex.: Rainbow Six Siege, Rocket League, Overwatch). Se
+              atingir 100% das conquistas, o texto
+              <strong>COMPETITIVO</strong> ganha o efeito <em>rainbow</em> e vai
+              para o Hall of Fame.
+            </p>
+            <span class="legend-rule">Cor base: laranja / âmbar</span>
+          </article>
+
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-pretendo">Pretendo Jogar</span>
+            </div>
+            <h2>Backlog / Futuro</h2>
+            <p>
+              Jogos que você já tem interesse ou apenas testou rapidamente, mas
+              pretende focar em outro momento. Visual mais suave e translúcido.
+            </p>
+            <span class="legend-rule">Uso: fila de espera</span>
+          </article>
+
+          <article class="legend-card">
+            <div class="legend-badge">
+              <span class="status-pill status-escanteado">Escanteado</span>
+            </div>
+            <h2>Pausado / Deixado de Lado</h2>
+            <p>
+              Títulos que foram interrompidos, abandonados ou ficaram em pausa
+              por tempo indeterminado. Tom escuro e discreto para não disputar
+              atenção com o que está ativo.
+            </p>
+            <span class="legend-rule">Cor base: cinza escuro</span>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

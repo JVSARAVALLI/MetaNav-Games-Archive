@@ -1,0 +1,5 @@
+api/sync_xbox.php
+api/api_jogos.php
+database/db.sql
+database/inserts.db.sql
+.env

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games Statics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+  <!-- Camadas reservadas para as ondas topográficas e aura imersiva -->
+  <div class="bg-waves-layer" aria-hidden="true"></div>
+  <div class="bg-ambient-layer" aria-hidden="true"></div>
+
+  <div class="wrapper">
+    <!-- Cabeçalho de filtros padronizado + estatísticas -->
+    <header class="topbar">
+      <nav class="page-nav" aria-label="Navegação entre páginas">
+        <a href="index.html" class="active">Catálogo</a>
+        <a href="pages/estatisticas.html">Estatísticas</a>
+        <a href="pages/classificacoes.html">Classificações</a>
+        <a href="pages/configuracoes.html">Configurações</a>
+      </nav>
+      <nav class="filter-nav" aria-label="Filtrar por situação">
+        <button type="button" data-status="TODOS" data-badge="" class="active">Todos</button>
+        <button type="button" data-status="Zerado" data-badge="status-zerado">
+          <span class="status-zerado">Zerados</span>
+        </button>
+        <button type="button" data-status="Jogando" data-badge="status-jogando" class="status-jogando">Jogando</button>
+        <button type="button" data-status="Competitivo" data-badge="status-competitivo"
+          class="status-competitivo">Competitivo</button>
+        <button type="button" data-status="Pretendo Jogar" data-badge="status-pretendo" class="status-pretendo">Pretendo
+          Jogar</button>
+        <button type="button" data-status="Escanteado" data-badge="status-escanteado"
+          class="status-escanteado">Escanteados</button>
+      </nav>
+
+      <div class="stats-summary">
+        <span>Total: <strong id="statTotal">0</strong></span>
+        <span>Zerados: <strong id="statZerados">0</strong></span>
+        <span>Horas: <strong id="statHoras">0h</strong></span>
+      </div>
+
+      <button type="button" class="btn-open-modal" id="btnNovoJogo">+ Novo Jogo</button>
+    </header>
+
+    <!-- Palco principal -->
+    <main class="catalog-stage">
+      <!-- Carrossel de Miniaturas dos Jogos Zerados com 100% (Direita extrema -> Loop) -->
+      <section class="completed-marquee" aria-label="Galeria de jogos zerados 100%">
+        <div class="marquee-label">
+          <span class="status-zerado">HALL OF FAME // 100%</span>
+        </div>
+        <div class="marquee-viewport">
+          <div class="marquee-track" id="completedTrack"></div>
+        </div>
+      </section>
+
+      <!-- Título monumental estilo "CLEAN LINES / CLEAR VISION" -->
+      <div class="hero-heading">
+        <h1 class="monumental-title" id="stageTitle">CATALOGO</h1>
+        <p class="monumental-subtitle" id="stageSubtitle">PERSONAL GAME ARCHIVE</p>
+      </div>
+
+      <!-- Grade de Cards (preenchida dinamicamente via api/api_jogos.php) -->
+      <section class="games-grid" id="gamesGrid"></section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE EXIBIÇÃO DETALHADA (ESTILO PAINEL STATISTICS)
+       ========================================================= -->
+  <dialog class="details-modal" id="detailsModal">
+    <div class="details-card" id="detailsCard">
+      <button type="button" class="details-close" id="btnCloseDetails" aria-label="Fechar">✕</button>
+
+      <!-- COLUNA ESQUERDA: Dados exemplificados (barras + anéis + atributos) -->
+      <div class="details-left">
+        <div class="details-header">
+          <span class="details-kicker">STATISTICS // <span id="detId">#0</span></span>
+          <h2 id="detNome">NOME DO JOGO</h2>
+          <p class="details-meta">
+            <span id="detStatus" class="status-pill">STATUS</span>
+            <span>•</span>
+            <span id="detEmpresa">ESTÚDIO</span>
+            <span>•</span>
+            <span id="detAno">—</span>
+          </p>
+        </div>
+
+        <p class="details-desc" id="detDescricao"></p>
+
+        <!-- Anéis circulares de destaque -->
+        <div class="details-rings">
+          <div class="ring-item">
+            <div class="stat-ring" id="ringConquistas">
+              <span id="ringConquistasVal">0%</span>
+            </div>
+            <small>Conquistas</small>
+          </div>
+
+          <div class="ring-item">
+            <div class="stat-ring" id="ringDedicacao">
+              <span id="ringDedicacaoVal">0h</span>
+            </div>
+            <small>Tempo Total</small>
+          </div>
+        </div>
+
+        <!-- Barras de atributos -->
+        <div class="details-bars">
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>Progresso de Conquistas</span>
+              <strong id="barConqText">0 / 0</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barConqFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="bar-row" id="barGsRow">
+            <div class="bar-label">
+              <span>Gamerscore (Xbox)</span>
+              <strong id="barGsText">0 / 0</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barGsFill" style="width: 0%; background: #107c10;"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>Dedicação (Ref. 100h)</span>
+              <strong id="barTempoText">0h 00m</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="barTempoFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>Gênero</span>
+              <strong id="detGenero">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-footer">
+          <button type="button" class="btn-save" id="btnDetailsToEdit">Editar Ficha</button>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: Capa ampliada com aura -->
+      <div class="details-right">
+        <div class="details-cover" id="detCoverBox">
+          <img id="detCapaImg" src="" alt="Capa do jogo">
+          <span id="detCapaFallback">SEM CAPA</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL POP-UP AMPLIADO: REGISTRO À ESQUERDA + CAPA À DIREITA
+       ========================================================= -->
+  <dialog class="game-modal" id="gameModal">
+    <form class="modal-card" id="gameForm">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="modalKicker">FICHA DO JOGO</p>
+          <h2 id="modalTitle">ADICIONAR JOGO</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Fechar">✕</button>
+      </div>
+
+      <input type="hidden" id="fieldId">
+
+      <div class="modal-split">
+        <!-- COLUNA ESQUERDA: Campos do Registro -->
+        <div class="modal-grid">
+          <label class="field span-2">
+            <span>Nome do Jogo *</span>
+            <input type="text" id="fieldNome" required placeholder="Ex: Persona 3 Reload">
+          </label>
+
+          <label class="field span-2">
+            <span>Descrição / Nota Pessoal</span>
+            <textarea id="fieldDescricao" rows="3" placeholder="Resumo ou anotação sobre o jogo..."></textarea>
+          </label>
+
+          <label class="field">
+            <span>Gênero</span>
+            <input type="text" id="fieldGenero" placeholder="Ex: RPG / Turnos">
+          </label>
+
+          <label class="field">
+            <span>Empresa / Estúdio</span>
+            <input type="text" id="fieldEmpresa" placeholder="Ex: Atlus">
+          </label>
+
+          <label class="field">
+            <span>Ano</span>
+            <input type="number" id="fieldAno" min="1970" max="2099" placeholder="2024">
+          </label>
+
+          <label class="field">
+            <span>Situação</span>
+            <select id="fieldStatus">
+              <option value="Pretendo Jogar">Pretendo Jogar</option>
+              <option value="Jogando">Jogando</option>
+              <option value="Competitivo">Competitivo</option>
+              <option value="Zerado">Zerado</option>
+              <option value="Escanteado">Escanteado</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Minutos Jogados</span>
+            <input type="number" id="fieldMinutos" min="0" value="0">
+          </label>
+
+          <label class="field">
+            <span>Conquistas (Desbl. / Total)</span>
+            <div class="field-pair">
+              <input type="number" id="fieldDesbloqueadas" min="0" value="0" placeholder="Desbl.">
+              <span>/</span>
+              <input type="number" id="fieldTotalConquistas" min="0" value="0" placeholder="Total">
+            </div>
+          </label>
+
+          <label class="field span-2">
+            <span>Gamerscore Xbox (Atual / Total)</span>
+            <div class="field-pair">
+              <input type="number" id="fieldGsAtual" min="0" value="0" placeholder="Atual">
+              <span>/</span>
+              <input type="number" id="fieldGsTotal" min="0" value="0" placeholder="Total">
+            </div>
+          </label>
+
+          <label class="field span-2">
+            <span>Cor da Aura</span>
+            <div class="color-picker-wrap">
+              <input type="color" id="fieldCorAura" value="#71717a">
+              <span id="auraHexLabel">#71717a</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- COLUNA DIREITA: Pré-visualização da Capa + Campo do Link abaixo -->
+        <div class="modal-cover-col">
+          <div class="modal-cover-preview" id="modalCoverPreview">
+            <img id="modalCoverImg" src="" alt="Prévia da capa" style="display: none;">
+            <span id="modalCoverFallback">PRÉVIA DA CAPA</span>
+          </div>
+
+          <label class="field">
+            <span>Link da Capa (URL)</span>
+            <input type="url" id="fieldCapaUrl" placeholder="https://...">
+          </label>
+        </div>
+      </div>
+
+      <p class="modal-error" id="modalError" hidden></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-delete" id="btnDeleteGame" hidden>Excluir Jogo</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-cancel" id="btnCancelModal">Cancelar</button>
+          <button type="submit" class="btn-save" id="btnSaveGame">Salvar Ficha</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const stageTitle = document.getElementById('stageTitle');
+    const stageSubtitle = document.getElementById('stageSubtitle');
+    const gamesGrid = document.getElementById('gamesGrid');
+    const statTotal = document.getElementById('statTotal');
+    const statZerados = document.getElementById('statZerados');
+    const statHoras = document.getElementById('statHoras');
+
+    // Elementos do Modal de Edição / Cadastro
+    const gameModal = document.getElementById('gameModal');
+    const gameForm = document.getElementById('gameForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalKicker = document.getElementById('modalKicker');
+    const modalError = document.getElementById('modalError');
+    const btnDeleteGame = document.getElementById('btnDeleteGame');
+    const auraHexLabel = document.getElementById('auraHexLabel');
+    const modalCoverPreview = document.getElementById('modalCoverPreview');
+    const modalCoverImg = document.getElementById('modalCoverImg');
+    const modalCoverFallback = document.getElementById('modalCoverFallback');
+
+    const fieldId = document.getElementById('fieldId');
+    const fieldNome = document.getElementById('fieldNome');
+    const fieldDescricao = document.getElementById('fieldDescricao');
+    const fieldGenero = document.getElementById('fieldGenero');
+    const fieldEmpresa = document.getElementById('fieldEmpresa');
+    const fieldAno = document.getElementById('fieldAno');
+    const fieldStatus = document.getElementById('fieldStatus');
+    const fieldMinutos = document.getElementById('fieldMinutos');
+    const fieldDesbloqueadas = document.getElementById('fieldDesbloqueadas');
+    const fieldTotalConquistas = document.getElementById('fieldTotalConquistas');
+    const fieldGsAtual = document.getElementById('fieldGsAtual');
+    const fieldGsTotal = document.getElementById('fieldGsTotal');
+    const fieldCapaUrl = document.getElementById('fieldCapaUrl');
+    const fieldCorAura = document.getElementById('fieldCorAura');
+
+    // Elementos do Modal de Detalhes
+    const detailsModal = document.getElementById('detailsModal');
+    const detailsCard = document.getElementById('detailsCard');
+    let jogoEmVisualizacao = null;
+
+    const statusClasses = [
+      'status-zerado',
+      'status-zerado-normal',
+      'status-jogando',
+      'status-competitivo',
+      'status-pretendo',
+      'status-escanteado'
+    ];
+
+    const SUBTITLES = {
+      'TODOS': 'PERSONAL GAME ARCHIVE',
+      'Zerado': 'COMPLETED // ARCHIVE',
+      'Jogando': 'CURRENTLY IN PROGRESS',
+      'Competitivo': 'COMPETITIVE // MULTIPLAYER',
+      'Pretendo Jogar': 'UPCOMING BACKLOG',
+      'Escanteado': 'SHELVED // ON HOLD'
+    };
+
+    const STATUS_MAP = {
+      'Zerado': 'status-zerado',
+      'Jogando': 'status-jogando',
+      'Competitivo': 'status-competitivo',
+      'Pretendo Jogar': 'status-pretendo',
+      'Escanteado': 'status-escanteado'
+    };
+
+    // Retorna rainbow para qualquer jogo com 100% das conquistas (Zerado ou Competitivo)
+    function getStatusClass(jogo) {
+      const desb = parseInt(jogo.desbloqueadas || 0, 10);
+      const tot = parseInt(jogo.total_conquistas || 0, 10);
+      const cemPorCento = tot > 0 && desb >= tot;
+
+      if (cemPorCento && (jogo.status === 'Zerado' || jogo.status === 'Competitivo')) {
+        return 'status-zerado';
+      }
+      if (jogo.status === 'Zerado') {
+        return 'status-zerado-normal';
+      }
+      return STATUS_MAP[jogo.status] || 'status-pretendo';
+    }
+
+    let todosOsJogos = [];
+    let filtroAtual = 'TODOS';
+
+    function formatarTempo(minutos) {
+      const m = parseInt(minutos || 0, 10);
+      const horas = Math.floor(m / 60);
+      const rest = m % 60;
+      return `${horas}h ${String(rest).padStart(2, '0')}m`;
+    }
+
+    function renderCompletedMarquee(listaJogos) {
+      const track = document.getElementById('completedTrack');
+      const zeradosCem = listaJogos.filter(j => {
+        const desb = parseInt(j.desbloqueadas || 0, 10);
+        const tot = parseInt(j.total_conquistas || 0, 10);
+        return (j.status === 'Zerado' || j.status === 'Competitivo') && tot > 0 && desb >= tot;
+      });
+
+      if (zeradosCem.length === 0) {
+        track.style.paddingLeft = '0';
+        track.style.animation = 'none';
+        track.style.justifyContent = 'center';
+        track.style.width = '100%';
+        track.innerHTML = '<span class="marquee-empty">Nenhum jogo 100% ainda</span>';
+        return;
+      }
+
+      track.style.paddingLeft = '100%';
+      track.style.animation = '';
+      track.style.justifyContent = '';
+      track.style.width = 'max-content';
+
+      track.innerHTML = zeradosCem.map(jogo => `
+        <div class="marquee-thumb" title="${jogo.nome} (${formatarTempo(jogo.minutos_jogados)})">
+          ${jogo.capa_url
+          ? `<img src="${jogo.capa_url}" alt="${jogo.nome}">`
+          : `<span class="thumb-placeholder">${jogo.nome}</span>`
+        }
+        </div>
+      `).join('');
+    }
+
+    function renderCards(listaJogos) {
+      if (!listaJogos.length) {
+        gamesGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">Nenhum jogo encontrado nesta categoria.</p>';
+        return;
+      }
+
+      gamesGrid.innerHTML = listaJogos.map(jogo => {
+        const cls = getStatusClass(jogo);
+        const desb = parseInt(jogo.desbloqueadas || 0, 10);
+        const tot = parseInt(jogo.total_conquistas || 0, 10);
+        const pct = tot > 0 ? ((desb / tot) * 100).toFixed(1) : '0';
+        const gsAtual = parseInt(jogo.gamerscore_atual || 0, 10);
+        const gsTotal = parseInt(jogo.gamerscore_total || 0, 10);
+
+        return `
+          <article class="game-card" data-id="${jogo.id}" style="--aura-color: ${jogo.cor_aura || '#71717a'};">
+            <div>
+              <div class="card-header">
+                <div class="cover-box" style="--aura-color: ${jogo.cor_aura || '#71717a'};">
+                  ${jogo.capa_url
+            ? `<img src="${jogo.capa_url}" alt="${jogo.nome}">`
+            : `<span>CAPA</span>`
+          }
+                </div>
+                <div class="card-heading">
+                  <small><span class="status-pill ${cls}">${jogo.status}</span> • ${jogo.ano || '—'}</small>
+                  <h2>${jogo.nome}</h2>
+                  <small class="studio-name">${jogo.empresa}</small>
+                </div>
+              </div>
+
+              <p class="card-description">${jogo.descricao}</p>
+
+              <ul class="card-specs">
+                <li>
+                  <span class="spec-bullet">•</span>
+                  <span>Gênero: ${jogo.genero}</span>
+                </li>
+                <li>
+                  <span class="spec-bullet">•</span>
+                  <span>Tempo registrado: ${formatarTempo(jogo.minutos_jogados)}</span>
+                </li>
+                <li>
+                  <span class="spec-bullet">•</span>
+                  <span>Conquistas: ${desb} / ${tot} (${pct}%)</span>
+                </li>
+                ${gsTotal > 0 ? `
+                <li>
+                  <span class="spec-bullet" style="color: #4ade80;">G</span>
+                  <span>Gamerscore: <strong>${gsAtual.toLocaleString('pt-BR')}</strong> / ${gsTotal.toLocaleString('pt-BR')}</span>
+                </li>
+                ` : ''}
+                <li>
+                  <span class="spec-bullet">•</span>
+                  <span>Situação: <strong class="status-text ${cls}">${jogo.status}</strong></span>
+                </li>
+              </ul>
+            </div>
+
+            <button type="button" class="card-action" data-edit-id="${jogo.id}">Editar / Atualizar Progresso</button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function aplicarFiltroAtual() {
+      if (filtroAtual === 'TODOS') {
+        renderCards(todosOsJogos);
+      } else {
+        renderCards(todosOsJogos.filter(j => j.status === filtroAtual));
+      }
+    }
+
+    async function carregarJogos() {
+      try {
+        const res = await fetch('api/api_jogos.php');
+        const data = await res.json();
+
+        if (!data.sucesso) {
+          gamesGrid.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: #f87171;">Erro da API: ${data.erro}</p>`;
+          return;
+        }
+
+        todosOsJogos = data.jogos;
+        statTotal.textContent = data.estatisticas.total;
+        statZerados.textContent = data.estatisticas.zerados;
+        statHoras.textContent = `${data.estatisticas.horas}h`;
+
+        renderCompletedMarquee(todosOsJogos);
+        aplicarFiltroAtual();
+      } catch (err) {
+        gamesGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: #f87171;">Não foi possível conectar com api/api_jogos.php.</p>';
+      }
+    }
+
+    // =========================================================
+    // PRÉVIA AO VIVO DA CAPA NO MODAL DE CADASTRO / EDIÇÃO
+    // =========================================================
+    function atualizarPreviaCapa() {
+      const url = fieldCapaUrl.value.trim();
+      const aura = fieldCorAura.value || '#71717a';
+
+      modalCoverPreview.style.setProperty('--aura-color', aura);
+
+      if (url) {
+        modalCoverImg.src = url;
+        modalCoverImg.style.display = 'block';
+        modalCoverFallback.style.display = 'none';
+      } else {
+        modalCoverImg.removeAttribute('src');
+        modalCoverImg.style.display = 'none';
+        modalCoverFallback.style.display = 'block';
+      }
+    }
+
+    modalCoverImg.addEventListener('error', () => {
+      modalCoverImg.style.display = 'none';
+      modalCoverFallback.textContent = 'LINK INVÁLIDO';
+      modalCoverFallback.style.display = 'block';
+    });
+
+    fieldCapaUrl.addEventListener('input', () => {
+      modalCoverFallback.textContent = 'PRÉVIA DA CAPA';
+      atualizarPreviaCapa();
+    });
+
+    fieldCorAura.addEventListener('input', () => {
+      auraHexLabel.textContent = fieldCorAura.value;
+      atualizarPreviaCapa();
+    });
+
+    // =========================================================
+    // LÓGICA DO MODAL POP-UP (CRIAR / EDITAR / EXCLUIR)
+    // =========================================================
+    function mostrarErroModal(msg) {
+      modalError.textContent = msg;
+      modalError.hidden = !msg;
+    }
+
+    function abrirModalNovo() {
+      gameForm.reset();
+      fieldId.value = '';
+      fieldGsAtual.value = 0;
+      fieldGsTotal.value = 0;
+      fieldCorAura.value = '#71717a';
+      auraHexLabel.textContent = '#71717a';
+      modalCoverFallback.textContent = 'PRÉVIA DA CAPA';
+      modalKicker.textContent = 'NOVO REGISTRO';
+      modalTitle.textContent = 'ADICIONAR JOGO';
+      btnDeleteGame.hidden = true;
+      mostrarErroModal('');
+      atualizarPreviaCapa();
+      gameModal.showModal();
+    }
+
+    function abrirModalEdicao(jogo) {
+      fieldId.value = jogo.id;
+      fieldNome.value = jogo.nome || '';
+      fieldDescricao.value = jogo.descricao || '';
+      fieldGenero.value = jogo.genero || '';
+      fieldEmpresa.value = jogo.empresa || '';
+      fieldAno.value = jogo.ano || '';
+      fieldStatus.value = jogo.status || 'Pretendo Jogar';
+      fieldMinutos.value = jogo.minutos_jogados ?? 0;
+      fieldDesbloqueadas.value = jogo.desbloqueadas ?? 0;
+      fieldTotalConquistas.value = jogo.total_conquistas ?? 0;
+      fieldGsAtual.value = jogo.gamerscore_atual ?? 0;
+      fieldGsTotal.value = jogo.gamerscore_total ?? 0;
+      fieldCapaUrl.value = jogo.capa_url || '';
+      fieldCorAura.value = jogo.cor_aura || '#71717a';
+      auraHexLabel.textContent = fieldCorAura.value;
+      modalCoverFallback.textContent = 'PRÉVIA DA CAPA';
+
+      modalKicker.textContent = `FICHA #${jogo.id}`;
+      modalTitle.textContent = 'EDITAR / ATUALIZAR PROGRESSO';
+      btnDeleteGame.hidden = false;
+      mostrarErroModal('');
+      atualizarPreviaCapa();
+      gameModal.showModal();
+    }
+
+    function fecharModal() {
+      gameModal.close();
+    }
+
+    document.getElementById('btnNovoJogo').addEventListener('click', abrirModalNovo);
+    document.getElementById('btnCloseModal').addEventListener('click', fecharModal);
+    document.getElementById('btnCancelModal').addEventListener('click', fecharModal);
+
+    gameModal.addEventListener('click', (e) => {
+      if (e.target === gameModal) fecharModal();
+    });
+
+    // Salvar (POST se novo, PUT se edição)
+    gameForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      mostrarErroModal('');
+
+      const id = fieldId.value ? Number(fieldId.value) : 0;
+      const desb = Number(fieldDesbloqueadas.value || 0);
+      const tot = Number(fieldTotalConquistas.value || 0);
+
+      if (tot > 0 && desb > tot) {
+        mostrarErroModal('As conquistas desbloqueadas não podem ser maiores que o total.');
+        return;
+      }
+
+      const payload = {
+        id,
+        nome: fieldNome.value.trim(),
+        descricao: fieldDescricao.value.trim(),
+        genero: fieldGenero.value.trim(),
+        empresa: fieldEmpresa.value.trim(),
+        ano: fieldAno.value ? Number(fieldAno.value) : null,
+        status: fieldStatus.value,
+        minutos_jogados: Number(fieldMinutos.value || 0),
+        desbloqueadas: desb,
+        total_conquistas: tot,
+        gamerscore_atual: Number(fieldGsAtual.value || 0),
+        gamerscore_total: Number(fieldGsTotal.value || 0),
+        capa_url: fieldCapaUrl.value.trim(),
+        cor_aura: fieldCorAura.value
+      };
+
+      try {
+        const res = await fetch('api/api_jogos.php', {
+          method: id > 0 ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!data.sucesso) {
+          mostrarErroModal(data.erro || 'Erro ao salvar ficha.');
+          return;
+        }
+
+        fecharModal();
+        await carregarJogos();
+      } catch (err) {
+        mostrarErroModal('Falha de comunicação com api/api_jogos.php.');
+      }
+    });
+
+    // Excluir (DELETE)
+    btnDeleteGame.addEventListener('click', async () => {
+      const id = Number(fieldId.value || 0);
+      if (!id) return;
+
+      if (!confirm('Tem certeza que deseja excluir este jogo do catálogo?')) return;
+
+      try {
+        const res = await fetch('api/api_jogos.php', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        const data = await res.json();
+
+        if (!data.sucesso) {
+          mostrarErroModal(data.erro || 'Erro ao excluir jogo.');
+          return;
+        }
+
+        fecharModal();
+        await carregarJogos();
+      } catch (err) {
+        mostrarErroModal('Falha de comunicação ao excluir.');
+      }
+    });
+
+    // =========================================================
+    // LÓGICA DA JANELA DE EXIBIÇÃO DETALHADA (STATISTICS)
+    // =========================================================
+    function abrirModalDetalhes(jogo) {
+      jogoEmVisualizacao = jogo;
+
+      const desb = parseInt(jogo.desbloqueadas || 0, 10);
+      const tot = parseInt(jogo.total_conquistas || 0, 10);
+      const pctConq = tot > 0 ? Math.min(100, Math.round((desb / tot) * 100)) : 0;
+
+      const gsAtual = parseInt(jogo.gamerscore_atual || 0, 10);
+      const gsTotal = parseInt(jogo.gamerscore_total || 0, 10);
+      const pctGs = gsTotal > 0 ? Math.min(100, Math.round((gsAtual / gsTotal) * 100)) : 0;
+
+      const min = parseInt(jogo.minutos_jogados || 0, 10);
+      const horas = Math.floor(min / 60);
+      const pctTempo = Math.min(100, Math.round((min / 6000) * 100));
+
+      const aura = jogo.cor_aura || '#71717a';
+      detailsCard.style.setProperty('--aura-color', aura);
+
+      document.getElementById('detId').textContent = `#${jogo.id}`;
+      document.getElementById('detNome').textContent = jogo.nome;
+      document.getElementById('detEmpresa').textContent = jogo.empresa || '—';
+      document.getElementById('detAno').textContent = jogo.ano || '—';
+      document.getElementById('detGenero').textContent = jogo.genero || '—';
+      document.getElementById('detDescricao').textContent = jogo.descricao || 'Sem descrição cadastrada.';
+
+      const detStatus = document.getElementById('detStatus');
+      detStatus.className = `status-pill ${getStatusClass(jogo)}`;
+      detStatus.textContent = jogo.status;
+
+      document.getElementById('ringConquistas').style.setProperty('--pct', `${pctConq}%`);
+      document.getElementById('ringConquistasVal').textContent = `${pctConq}%`;
+
+      document.getElementById('ringDedicacao').style.setProperty('--pct', `${pctTempo}%`);
+      document.getElementById('ringDedicacaoVal').textContent = `${horas}h`;
+
+      document.getElementById('barConqText').textContent = `${desb} / ${tot} (${pctConq}%)`;
+      document.getElementById('barConqFill').style.width = `${pctConq}%`;
+
+      const barGsRow = document.getElementById('barGsRow');
+      if (gsTotal > 0) {
+        barGsRow.hidden = false;
+        document.getElementById('barGsText').textContent = `${gsAtual.toLocaleString('pt-BR')} / ${gsTotal.toLocaleString('pt-BR')} (${pctGs}%)`;
+        document.getElementById('barGsFill').style.width = `${pctGs}%`;
+      } else {
+        barGsRow.hidden = true;
+      }
+
+      document.getElementById('barTempoText').textContent = formatarTempo(min);
+      document.getElementById('barTempoFill').style.width = `${pctTempo}%`;
+
+      const img = document.getElementById('detCapaImg');
+      const fallback = document.getElementById('detCapaFallback');
+      if (jogo.capa_url) {
+        img.src = jogo.capa_url;
+        img.alt = jogo.nome;
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        fallback.style.display = 'block';
+      }
+
+      detailsModal.showModal();
+    }
+
+    document.getElementById('btnCloseDetails').addEventListener('click', () => detailsModal.close());
+    detailsModal.addEventListener('click', (e) => {
+      if (e.target === detailsModal) detailsModal.close();
+    });
+
+    document.getElementById('btnDetailsToEdit').addEventListener('click', () => {
+      if (!jogoEmVisualizacao) return;
+      detailsModal.close();
+      abrirModalEdicao(jogoEmVisualizacao);
+    });
+
+    // Clique nos cards: botão Editar abre #gameModal, resto do card abre #detailsModal
+    gamesGrid.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-id]');
+      if (editBtn) {
+        const jogo = todosOsJogos.find(j => String(j.id) === String(editBtn.dataset.editId));
+        if (jogo) abrirModalEdicao(jogo);
+        return;
+      }
+
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+      const jogo = todosOsJogos.find(j => String(j.id) === String(card.dataset.id));
+      if (jogo) abrirModalDetalhes(jogo);
+    });
+
+    // Filtros clicáveis
+    document.querySelectorAll('.filter-nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        filtroAtual = btn.dataset.status;
+        const badgeClass = btn.dataset.badge;
+
+        stageTitle.classList.remove(...statusClasses);
+        if (badgeClass) {
+          stageTitle.classList.add(badgeClass);
+        }
+
+        stageTitle.textContent = filtroAtual === 'TODOS' ? 'CATALOG' : btn.textContent.trim().toUpperCase();
+        stageSubtitle.textContent = SUBTITLES[filtroAtual] || 'PERSONAL GAME ARCHIVE';
+        aplicarFiltroAtual();
+      });
+    });
+
+    carregarJogos();
+  </script>
+</body>
+
+</html>
