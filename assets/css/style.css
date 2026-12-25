@@ -1275,3 +1275,345 @@ body {
   background: rgba(239, 68, 68, 0.12);
   color: #fca5a5;
 }
+
+/* =========================================================
+13. FILTROS E BADGES DE PLATAFORMA (XBOX / STEAM)
+   ========================================================= */
+.platform-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.platform-nav button {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.platform-nav button:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-1px);
+}
+
+.platform-nav button.active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.platform-nav button.plat-btn-xbox.active {
+  background: rgba(16, 124, 16, 0.28);
+  border-color: #16a34a;
+  color: #4ade80;
+  box-shadow: 0 0 12px rgba(22, 163, 74, 0.3);
+}
+
+.platform-nav button.plat-btn-steam.active {
+  background: rgba(27, 40, 56, 0.9);
+  border-color: #66c0f4;
+  color: #66c0f4;
+  box-shadow: 0 0 12px rgba(102, 192, 244, 0.25);
+}
+
+/* Badges nos cards e no modal de detalhes */
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.platform-badge.plat-xbox {
+  background: rgba(16, 124, 16, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.platform-badge.plat-steam {
+  background: rgba(27, 40, 56, 0.9);
+  color: #66c0f4;
+  border: 1px solid rgba(102, 192, 244, 0.45);
+}
+
+/* Card e Botão Steam em configuracoes.html */
+.settings-card--steam:hover {
+  border-color: rgba(102, 192, 244, 0.7);
+  box-shadow: 0 0 28px -10px rgba(102, 192, 244, 0.5);
+}
+
+.settings-icon-box--steam {
+  background: rgba(27, 40, 56, 0.85);
+  border-color: rgba(102, 192, 244, 0.45);
+  color: #66c0f4;
+}
+
+.btn-steam-sync {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid #66c0f4;
+  background: #1b2838;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.btn-steam-sync:hover:not(:disabled) {
+  background: #23364b;
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(102, 192, 244, 0.45);
+}
+
+.btn-steam-sync:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.btn-steam-sync.is-loading svg {
+  animation: spinXbox 1.2s linear infinite;
+}
+
+/* Card e Botão RAWG em configuracoes.html */
+.settings-card--rawg:hover {
+  border-color: rgba(168, 85, 247, 0.7);
+  box-shadow: 0 0 28px -10px rgba(168, 85, 247, 0.45);
+}
+
+.settings-icon-box--rawg {
+  background: rgba(88, 28, 135, 0.35);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #c084fc;
+}
+
+.btn-rawg-sync {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid #a855f7;
+  background: rgba(88, 28, 135, 0.55);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.btn-rawg-sync:hover:not(:disabled) {
+  background: rgba(126, 34, 206, 0.75);
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+}
+
+.btn-rawg-sync:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* =========================================================
+   PAINEL DE PESQUISA E FILTROS
+   ========================================================= */
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  margin: 20px 0 28px;
+  background: rgba(18, 18, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 14px;
+  color: #71717a;
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 11px 16px 11px 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 10, 12, 0.9);
+  color: #f4f4f5;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box input:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+.filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-selects select {
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 10, 12, 0.9);
+  color: #e4e4e7;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.filter-selects select:hover,
+.filter-selects select:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn-clear-filters {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-clear-filters:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.filter-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-pills .pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: #d4d4d8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.status-pills .pill:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.status-pills .pill.active {
+  background: #ffffff;
+  color: #09090b;
+  border-color: #ffffff;
+}
+
+/* Cores de destaque nos estados ativos */
+.status-pills .pill--zerados.active {
+  background: #ec4899;
+  border-color: #ec4899;
+  color: #fff;
+}
+.status-pills .pill--jogando.active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #052e16;
+}
+.status-pills .pill--competitivo.active {
+  background: #f97316;
+  border-color: #f97316;
+  color: #fff;
+}
+.status-pills .pill--pretendo.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+.status-pills .pill--escanteados.active {
+  background: #71717a;
+  border-color: #71717a;
+  color: #fff;
+}
+
+.filter-count {
+  font-size: 0.8rem;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

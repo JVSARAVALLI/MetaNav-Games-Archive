@@ -20,26 +20,13 @@
   <div class="bg-ambient-layer" aria-hidden="true"></div>
 
   <div class="wrapper">
-    <!-- Cabeçalho de filtros padronizado + estatísticas -->
+    <!-- Cabeçalho limpo: navegação + estatísticas + novo jogo -->
     <header class="topbar">
       <nav class="page-nav" aria-label="Navegação entre páginas">
         <a href="index.html" class="active">Catálogo</a>
         <a href="pages/estatisticas.html">Estatísticas</a>
         <a href="pages/classificacoes.html">Classificações</a>
         <a href="pages/configuracoes.html">Configurações</a>
-      </nav>
-      <nav class="filter-nav" aria-label="Filtrar por situação">
-        <button type="button" data-status="TODOS" data-badge="" class="active">Todos</button>
-        <button type="button" data-status="Zerado" data-badge="status-zerado">
-          <span class="status-zerado">Zerados</span>
-        </button>
-        <button type="button" data-status="Jogando" data-badge="status-jogando" class="status-jogando">Jogando</button>
-        <button type="button" data-status="Competitivo" data-badge="status-competitivo"
-          class="status-competitivo">Competitivo</button>
-        <button type="button" data-status="Pretendo Jogar" data-badge="status-pretendo" class="status-pretendo">Pretendo
-          Jogar</button>
-        <button type="button" data-status="Escanteado" data-badge="status-escanteado"
-          class="status-escanteado">Escanteados</button>
       </nav>
 
       <div class="stats-summary">
@@ -63,11 +50,60 @@
         </div>
       </section>
 
-      <!-- Título monumental estilo "CLEAN LINES / CLEAR VISION" -->
+      <!-- Título monumental -->
       <div class="hero-heading">
         <h1 class="monumental-title" id="stageTitle">CATALOGO</h1>
         <p class="monumental-subtitle" id="stageSubtitle">PERSONAL GAME ARCHIVE</p>
       </div>
+
+      <!-- Barra de Pesquisa e Filtros Unificada -->
+      <section class="filter-panel" aria-label="Pesquisa e filtros do catálogo">
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Buscar jogo pelo nome..." autocomplete="off">
+          </div>
+
+          <div class="filter-selects">
+            <select id="filterPlataforma" aria-label="Filtrar por plataforma">
+              <option value="TODAS">Plataforma: Todas</option>
+              <option value="Xbox">Xbox</option>
+              <option value="Steam">Steam</option>
+            </select>
+
+            <select id="filterGenero" aria-label="Filtrar por gênero">
+              <option value="TODOS">Gênero: Todos</option>
+            </select>
+
+            <select id="sortOrder" aria-label="Ordenar jogos">
+              <option value="nome_asc">Ordenar: Nome (A–Z)</option>
+              <option value="horas_desc">Mais jogados</option>
+              <option value="conquistas_desc">Mais conquistas (%)</option>
+              <option value="ano_desc">Mais recentes (Ano)</option>
+              <option value="ano_asc">Mais antigos (Ano)</option>
+            </select>
+
+            <button type="button" class="btn-clear-filters" id="btnClearFilters">Limpar</button>
+          </div>
+        </div>
+
+        <div class="filter-bottom">
+          <div class="status-pills" id="statusPills" role="group" aria-label="Filtrar por situação">
+            <button type="button" class="pill active" data-status="TODOS" data-badge="">Todos</button>
+            <button type="button" class="pill pill--zerados" data-status="Zerado" data-badge="status-zerado">Zerados</button>
+            <button type="button" class="pill pill--jogando" data-status="Jogando" data-badge="status-jogando">Jogando</button>
+            <button type="button" class="pill pill--competitivo" data-status="Competitivo" data-badge="status-competitivo">Competitivo</button>
+            <button type="button" class="pill pill--pretendo" data-status="Pretendo Jogar" data-badge="status-pretendo">Pretendo Jogar</button>
+            <button type="button" class="pill pill--escanteados" data-status="Escanteado" data-badge="status-escanteado">Escanteados</button>
+          </div>
+
+          <span class="filter-count" id="filterCount">Mostrando 0 jogos</span>
+        </div>
+      </section>
 
       <!-- Grade de Cards (preenchida dinamicamente via api/api_jogos.php) -->
       <section class="games-grid" id="gamesGrid"></section>
@@ -88,6 +124,7 @@
           <h2 id="detNome">NOME DO JOGO</h2>
           <p class="details-meta">
             <span id="detStatus" class="status-pill">STATUS</span>
+            <span id="detPlataforma" class="platform-badge plat-xbox">Xbox</span>
             <span>•</span>
             <span id="detEmpresa">ESTÚDIO</span>
             <span>•</span>
@@ -224,11 +261,19 @@
           </label>
 
           <label class="field">
+            <span>Plataforma</span>
+            <select id="fieldPlataforma">
+              <option value="Xbox">Xbox</option>
+              <option value="Steam">Steam</option>
+            </select>
+          </label>
+
+          <label class="field">
             <span>Minutos Jogados</span>
             <input type="number" id="fieldMinutos" min="0" value="0">
           </label>
 
-          <label class="field">
+          <label class="field span-2">
             <span>Conquistas (Desbl. / Total)</span>
             <div class="field-pair">
               <input type="number" id="fieldDesbloqueadas" min="0" value="0" placeholder="Desbl.">
@@ -289,6 +334,15 @@
     const statZerados = document.getElementById('statZerados');
     const statHoras = document.getElementById('statHoras');
 
+    // Elementos da Barra de Pesquisa e Filtros
+    const searchInput = document.getElementById('searchInput');
+    const filterPlataforma = document.getElementById('filterPlataforma');
+    const filterGenero = document.getElementById('filterGenero');
+    const sortOrder = document.getElementById('sortOrder');
+    const btnClearFilters = document.getElementById('btnClearFilters');
+    const statusPills = document.getElementById('statusPills');
+    const filterCount = document.getElementById('filterCount');
+
     // Elementos do Modal de Edição / Cadastro
     const gameModal = document.getElementById('gameModal');
     const gameForm = document.getElementById('gameForm');
@@ -308,6 +362,7 @@
     const fieldEmpresa = document.getElementById('fieldEmpresa');
     const fieldAno = document.getElementById('fieldAno');
     const fieldStatus = document.getElementById('fieldStatus');
+    const fieldPlataforma = document.getElementById('fieldPlataforma');
     const fieldMinutos = document.getElementById('fieldMinutos');
     const fieldDesbloqueadas = document.getElementById('fieldDesbloqueadas');
     const fieldTotalConquistas = document.getElementById('fieldTotalConquistas');
@@ -363,13 +418,40 @@
     }
 
     let todosOsJogos = [];
+    let buscaAtual = '';
     let filtroAtual = 'TODOS';
+    let plataformaAtual = 'TODAS';
+    let generoAtual = 'TODOS';
+    let ordenacaoAtual = 'nome_asc';
 
     function formatarTempo(minutos) {
       const m = parseInt(minutos || 0, 10);
       const horas = Math.floor(m / 60);
       const rest = m % 60;
       return `${horas}h ${String(rest).padStart(2, '0')}m`;
+    }
+
+    function popularGeneros(jogos) {
+      const set = new Set();
+      jogos.forEach(j => {
+        if (!j.genero) return;
+        j.genero.split(',').forEach(g => {
+          const limpo = g.trim();
+          if (limpo) set.add(limpo);
+        });
+      });
+
+      const ordenados = [...set].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      filterGenero.innerHTML =
+        '<option value="TODOS">Gênero: Todos</option>' +
+        ordenados.map(g => `<option value="${g}">${g}</option>`).join('');
+
+      if (ordenados.includes(generoAtual)) {
+        filterGenero.value = generoAtual;
+      } else {
+        generoAtual = 'TODOS';
+        filterGenero.value = 'TODOS';
+      }
     }
 
     function renderCompletedMarquee(listaJogos) {
@@ -406,12 +488,14 @@
 
     function renderCards(listaJogos) {
       if (!listaJogos.length) {
-        gamesGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">Nenhum jogo encontrado nesta categoria.</p>';
+        gamesGrid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">Nenhum jogo encontrado com os filtros selecionados.</p>';
         return;
       }
 
       gamesGrid.innerHTML = listaJogos.map(jogo => {
         const cls = getStatusClass(jogo);
+        const plat = (jogo.plataforma || 'Xbox').trim();
+        const platCls = plat.toLowerCase() === 'steam' ? 'plat-steam' : 'plat-xbox';
         const desb = parseInt(jogo.desbloqueadas || 0, 10);
         const tot = parseInt(jogo.total_conquistas || 0, 10);
         const pct = tot > 0 ? ((desb / tot) * 100).toFixed(1) : '0';
@@ -424,23 +508,29 @@
               <div class="card-header">
                 <div class="cover-box" style="--aura-color: ${jogo.cor_aura || '#71717a'};">
                   ${jogo.capa_url
-            ? `<img src="${jogo.capa_url}" alt="${jogo.nome}">`
+            ? `<img src="${jogo.capa_url}"
+                    alt="${jogo.nome}"
+                    onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src=this.src.replace('library_600x900.jpg','header.jpg');}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src=this.src.replace('header.jpg','capsule_616x353.jpg');}else{this.style.display='none';}">`
             : `<span>CAPA</span>`
           }
                 </div>
                 <div class="card-heading">
-                  <small><span class="status-pill ${cls}">${jogo.status}</span> • ${jogo.ano || '—'}</small>
+                  <small>
+                    <span class="status-pill ${cls}">${jogo.status}</span>
+                    <span class="platform-badge ${platCls}">${plat}</span>
+                    • ${jogo.ano || '—'}
+                  </small>
                   <h2>${jogo.nome}</h2>
-                  <small class="studio-name">${jogo.empresa}</small>
+                  <small class="studio-name">${jogo.empresa || ''}</small>
                 </div>
               </div>
 
-              <p class="card-description">${jogo.descricao}</p>
+              <p class="card-description">${jogo.descricao || ''}</p>
 
               <ul class="card-specs">
                 <li>
                   <span class="spec-bullet">•</span>
-                  <span>Gênero: ${jogo.genero}</span>
+                  <span>Gênero: ${jogo.genero || '—'}</span>
                 </li>
                 <li>
                   <span class="spec-bullet">•</span>
@@ -470,11 +560,40 @@
     }
 
     function aplicarFiltroAtual() {
-      if (filtroAtual === 'TODOS') {
-        renderCards(todosOsJogos);
-      } else {
-        renderCards(todosOsJogos.filter(j => j.status === filtroAtual));
-      }
+      const termo = buscaAtual.trim().toLowerCase();
+
+      const filtrados = todosOsJogos.filter(j => {
+        const nome = (j.nome || '').toLowerCase();
+        const matchBusca = !termo || nome.includes(termo);
+        const matchStatus = filtroAtual === 'TODOS' || j.status === filtroAtual;
+        const platJogo = (j.plataforma || 'Xbox').trim();
+        const matchPlat = plataformaAtual === 'TODAS' || platJogo.toLowerCase() === plataformaAtual.toLowerCase();
+        const gen = (j.genero || '').toLowerCase();
+        const matchGen = generoAtual === 'TODOS' || gen.includes(generoAtual.toLowerCase());
+        return matchBusca && matchStatus && matchPlat && matchGen;
+      });
+
+      filtrados.sort((a, b) => {
+        switch (ordenacaoAtual) {
+          case 'horas_desc':
+            return (Number(b.minutos_jogados) || 0) - (Number(a.minutos_jogados) || 0);
+          case 'conquistas_desc': {
+            const pctA = a.total_conquistas > 0 ? a.desbloqueadas / a.total_conquistas : 0;
+            const pctB = b.total_conquistas > 0 ? b.desbloqueadas / b.total_conquistas : 0;
+            return pctB - pctA;
+          }
+          case 'ano_desc':
+            return (Number(b.ano) || 0) - (Number(a.ano) || 0);
+          case 'ano_asc':
+            return (Number(a.ano) || 9999) - (Number(b.ano) || 9999);
+          case 'nome_asc':
+          default:
+            return (a.nome || '').localeCompare(b.nome || '', 'pt-BR');
+        }
+      });
+
+      filterCount.textContent = `Mostrando ${filtrados.length} de ${todosOsJogos.length} jogo(s)`;
+      renderCards(filtrados);
     }
 
     async function carregarJogos() {
@@ -492,6 +611,7 @@
         statZerados.textContent = data.estatisticas.zerados;
         statHoras.textContent = `${data.estatisticas.horas}h`;
 
+        popularGeneros(todosOsJogos);
         renderCompletedMarquee(todosOsJogos);
         aplicarFiltroAtual();
       } catch (err) {
@@ -546,6 +666,7 @@
     function abrirModalNovo() {
       gameForm.reset();
       fieldId.value = '';
+      fieldPlataforma.value = 'Xbox';
       fieldGsAtual.value = 0;
       fieldGsTotal.value = 0;
       fieldCorAura.value = '#71717a';
@@ -567,6 +688,7 @@
       fieldEmpresa.value = jogo.empresa || '';
       fieldAno.value = jogo.ano || '';
       fieldStatus.value = jogo.status || 'Pretendo Jogar';
+      fieldPlataforma.value = jogo.plataforma || 'Xbox';
       fieldMinutos.value = jogo.minutos_jogados ?? 0;
       fieldDesbloqueadas.value = jogo.desbloqueadas ?? 0;
       fieldTotalConquistas.value = jogo.total_conquistas ?? 0;
@@ -619,6 +741,7 @@
         empresa: fieldEmpresa.value.trim(),
         ano: fieldAno.value ? Number(fieldAno.value) : null,
         status: fieldStatus.value,
+        plataforma: fieldPlataforma.value,
         minutos_jogados: Number(fieldMinutos.value || 0),
         desbloqueadas: desb,
         total_conquistas: tot,
@@ -707,6 +830,11 @@
       detStatus.className = `status-pill ${getStatusClass(jogo)}`;
       detStatus.textContent = jogo.status;
 
+      const plat = (jogo.plataforma || 'Xbox').trim();
+      const detPlat = document.getElementById('detPlataforma');
+      detPlat.textContent = plat;
+      detPlat.className = `platform-badge ${plat.toLowerCase() === 'steam' ? 'plat-steam' : 'plat-xbox'}`;
+
       document.getElementById('ringConquistas').style.setProperty('--pct', `${pctConq}%`);
       document.getElementById('ringConquistasVal').textContent = `${pctConq}%`;
 
@@ -769,24 +897,69 @@
       if (jogo) abrirModalDetalhes(jogo);
     });
 
-    // Filtros clicáveis
-    document.querySelectorAll('.filter-nav button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-nav button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    // =========================================================
+    // EVENTOS DA BARRA DE PESQUISA E FILTROS
+    // =========================================================
+    searchInput.addEventListener('input', (e) => {
+      buscaAtual = e.target.value;
+      aplicarFiltroAtual();
+    });
 
-        filtroAtual = btn.dataset.status;
-        const badgeClass = btn.dataset.badge;
+    filterPlataforma.addEventListener('change', (e) => {
+      plataformaAtual = e.target.value;
+      aplicarFiltroAtual();
+    });
 
-        stageTitle.classList.remove(...statusClasses);
-        if (badgeClass) {
-          stageTitle.classList.add(badgeClass);
-        }
+    filterGenero.addEventListener('change', (e) => {
+      generoAtual = e.target.value;
+      aplicarFiltroAtual();
+    });
 
-        stageTitle.textContent = filtroAtual === 'TODOS' ? 'CATALOG' : btn.textContent.trim().toUpperCase();
-        stageSubtitle.textContent = SUBTITLES[filtroAtual] || 'PERSONAL GAME ARCHIVE';
-        aplicarFiltroAtual();
+    sortOrder.addEventListener('change', (e) => {
+      ordenacaoAtual = e.target.value;
+      aplicarFiltroAtual();
+    });
+
+    statusPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+
+      statusPills.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+
+      filtroAtual = btn.dataset.status;
+      const badgeClass = btn.dataset.badge;
+
+      stageTitle.classList.remove(...statusClasses);
+      if (badgeClass) {
+        stageTitle.classList.add(badgeClass);
+      }
+
+      stageTitle.textContent = filtroAtual === 'TODOS' ? 'CATALOGO' : btn.textContent.trim().toUpperCase();
+      stageSubtitle.textContent = SUBTITLES[filtroAtual] || 'PERSONAL GAME ARCHIVE';
+      aplicarFiltroAtual();
+    });
+
+    btnClearFilters.addEventListener('click', () => {
+      buscaAtual = '';
+      filtroAtual = 'TODOS';
+      plataformaAtual = 'TODAS';
+      generoAtual = 'TODOS';
+      ordenacaoAtual = 'nome_asc';
+
+      searchInput.value = '';
+      filterPlataforma.value = 'TODAS';
+      filterGenero.value = 'TODOS';
+      sortOrder.value = 'nome_asc';
+
+      statusPills.querySelectorAll('.pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.status === 'TODOS');
       });
+
+      stageTitle.classList.remove(...statusClasses);
+      stageTitle.textContent = 'CATALOGO';
+      stageSubtitle.textContent = SUBTITLES['TODOS'];
+      aplicarFiltroAtual();
     });
 
     carregarJogos();

@@ -1,5 +1,9 @@
-api/sync_xbox.php
-api/api_jogos.php
+# APIs reais com senhas e chaves privadas
+api/
+
+# Banco de dados local
 database/db.sql
 database/inserts.db.sql
-.env'
+
+# Variáveis de ambiente
+.env
